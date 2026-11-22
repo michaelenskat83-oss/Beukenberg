@@ -341,6 +341,76 @@
         .row-subtotal td  { background: #dbe7f6; }
         .row-recipe td    { background: #e3f4ea; border-top: 2px solid #27ae60; }
         .row-warn td      { background: #fdf2dd; }
+        /* Zutaten als Blöcke (Rezepte mit sections) */
+        .ingredients-table.recipe-block {
+            margin: 0 0 14px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(26, 42, 74, 0.12);
+        }
+        #recipe-blocks { margin-top: 20px; }
+        .recipe-block.extra th { background: #e9a23b; }
+        .recipe-block.extra .total-row td { border-top-color: #e9a23b; background: #fdf1de; color: #6b4a10; }
+        .recipe-block.grand .total-row td { background: #3265a6; color: #ffffff; border-top: none; font-size: 19px; }
+        .ingredients-table.recipe-block.grand .total-row td:last-child { color: #ffffff; }
+
+        /* Arbeitsschritte als Blöcke */
+        .work-blocks { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .work-block {
+            background: #fff8ea;
+            border: 1px solid #f0d9ae;
+            border-left: 5px solid #e9a23b;
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: #4a3a1a;
+        }
+        .work-block h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            color: #6b4a10;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .work-block .block-nr {
+            background: #e9a23b;
+            color: #ffffff;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .work-block .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .work-block .fact {
+            background: #ffffff;
+            border: 1px solid #e9a23b;
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .work-block ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+        .work-block li + li { margin-top: 3px; }
+
+        /* Knopf „Herstellung einblenden“ */
+        .hints-toggle {
+            width: 100%;
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            background: #fdf1de;
+            border: 2px solid #e9a23b;
+            border-radius: 10px;
+            color: #6b4a10;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .hints-toggle.on { background: #e9a23b; color: #ffffff; }
 
         .tray-info {
             display: none;
@@ -668,7 +738,13 @@
         <div id="changelog-modal" class="modal-overlay" onclick="if (event.target === this) this.style.display = 'none'">
             <div class="modal-box">
                 <h2>📝 Was hat sich geändert?</h2>
-                <p class="modal-stand">Stand: 26.10.2026</p>
+                <p class="modal-stand">Stand: 22.11.2026</p>
+
+                <p class="modal-date">22.11.2026</p>
+                <ul>
+                    <li>Kategorie <strong>Spezial</strong>: <em>Stollen</em> hinzugefügt (Meisterstollen, CSM-Rezept 02114) mit drei Reglern: 200 g (bis 40), 500 g (bis 40) und 1 kg (bis 20). Die Zutaten stehen in eigenen Blöcken für Ansatz, Teig, Früchtemischung und „Nach dem Backen“, jeder mit Zwischensumme. Die Deko zählt nicht zum Teiggewicht</li>
+                    <li><strong>Herstellung</strong>: Neuer Knopf „📋 Herstellung einblenden“. Er zeigt die Arbeitsschritte in nummerierten Blöcken (Ansatz, Teig, Früchtemischung, Aufarbeiten &amp; Backen, Nach dem Backen) mit den wichtigsten Werten wie Temperatur und Ruhezeit</li>
+                </ul>
 
                 <p class="modal-date">26.10.2026</p>
                 <ul>
@@ -823,6 +899,10 @@
                 <span id="recipe-ta"></span>
             </div>
 
+            <!-- Nur bei Rezepten mit Arbeitsschritten (workBlocks) -->
+            <button id="hints-toggle" class="hints-toggle" onclick="toggleHints()" style="display: none;"></button>
+            <div id="work-blocks" class="work-blocks" style="display: none;"></div>
+
             <!-- Standard Slider -->
             <div id="standard-slider-container" class="slider-container">
                 <div class="slider-label">
@@ -844,7 +924,10 @@
                 <div id="multi-variant-sliders"></div>
             </div>
 
-            <table class="ingredients-table">
+            <!-- Rezepte mit Abschnitten (sections): je Abschnitt ein eigener Block statt der Tabelle -->
+            <div id="recipe-blocks" style="display: none;"></div>
+
+            <table class="ingredients-table" id="main-table">
                 <thead>
                     <tr>
                         <th>Zutat</th>
@@ -1304,6 +1387,115 @@
                     { name: 'Salz',                amount: 0.25 * 0.4 / 17.7 },
                     { name: 'Wasser',              amount: 3.2  * 0.4 / 17.7 },
                     { name: 'Kochstück',           amount: 5.0  * 0.4 / 17.7 }
+                ]
+            },
+            {
+                // CSM Rezept-Nr. 02114 „Meisterstollen in der Schnittstollenform“.
+                // Blatt: 17,905 kg Teig (Ansatz + Teig + Früchte) für 8 × 2,25 kg; Deko 1,8 kg extra.
+                // Formgewichte = Teigeinwaage. Abschnitte statt premix.
+                id: 122,
+                name: 'Stollen',
+                category: 'Spezial',
+                unit: 'Multi',
+                isMultiVariant: true,
+                noTA: true,
+                baseWeight: 17.905,
+                sections: [
+                    {
+                        name: 'Ansatz',
+                        ingredients: [
+                            { name: 'WM 550', amount: 2.5 },
+                            { name: 'Hefe',   amount: 0.4 },
+                            { name: 'Wasser', amount: 1.5 }
+                        ]
+                    },
+                    {
+                        name: 'Teig',
+                        ingredients: [
+                            { name: 'WM 550',                   amount: 2.5 },
+                            { name: 'Meister Goldback',         amount: 2.0 },
+                            { name: 'Backtivat Feinback Super', amount: 1.0 },
+                            { name: 'Marzipanrohmasse',         amount: 0.25 },
+                            { name: 'Salz',                     amount: 0.075 },
+                            { name: 'Zitronenschalenpaste',     amount: 0.03 }
+                        ]
+                    },
+                    {
+                        name: 'Früchtemischung',
+                        ingredients: [
+                            { name: 'Rosinen/Sultaninen',                amount: 4.0 },
+                            { name: 'Zitronat (Bäko Grüne Zitrone 3 mm)', amount: 1.25 },
+                            { name: 'Orangeat',                          amount: 0.5 },
+                            { name: 'Mandeln, gehackt',                  amount: 1.5 },
+                            { name: 'Rum 38 %',                          amount: 0.4 }
+                        ]
+                    },
+                    {
+                        name: 'Nach dem Backen',
+                        excludeFromTotal: true, // kein Teig — zählt nicht ins Gesamtgewicht
+                        ingredients: [
+                            { name: 'Meister Goldbiskin Next',        amount: 0.6 },
+                            { name: 'Meister-Brillant-Dekor Neutral', amount: 1.2 }
+                        ]
+                    }
+                ],
+                // Arbeitsschritte als Blöcke (Knopf „Herstellung einblenden“).
+                // facts = hervorgehobene Werte, steps = nummerierte Schritte
+                workBlocks: [
+                    {
+                        title: 'Ansatz',
+                        facts: ['Ruhezeit 30–40 Min.'],
+                        steps: [
+                            'Aus den aufgeführten Zutaten einen Ansatz herstellen.',
+                            '30–40 Minuten ruhen lassen.'
+                        ]
+                    },
+                    {
+                        title: 'Teig',
+                        facts: ['Teigtemperatur ca. 27 °C', 'Teigruhe 30–60 Min.'],
+                        steps: [
+                            'Die Zutaten für den Teig zu einem Mürbeteig kneten.',
+                            'Mit dem Ansatz im langsamen Gang zu einem glatten Teig verarbeiten.',
+                            'Teigruhe je nach Teiggröße 30–60 Minuten.'
+                        ]
+                    },
+                    {
+                        title: 'Früchtemischung',
+                        facts: ['Am Vortag ansetzen'],
+                        steps: [
+                            'Am Vortag: Die Rosinen waschen.',
+                            'Mit Zitronat, Orangeat, Mandeln und Rum gut mischen.',
+                            'Über Nacht an einem warmen Ort abgedeckt ziehen lassen.',
+                            'Nach der Teigruhe die Früchte vorsichtig unter den Teig arbeiten.'
+                        ]
+                    },
+                    {
+                        title: 'Aufarbeiten & Backen',
+                        facts: ['Kerntemperatur 94 °C'],
+                        steps: [
+                            'Teig auf das Formgewicht abwiegen (200 g / 500 g / 1 kg).',
+                            'Rund und anschließend lang wirken, in die Stollenformen eindrücken.',
+                            'Kurz angaren lassen, mit den passenden Deckeln abdecken und abbacken.'
+                        ]
+                    },
+                    {
+                        title: 'Nach dem Backen',
+                        facts: ['Bei 40–50 °C bestreichen'],
+                        steps: [
+                            'Noch warm mit aufgelöstem Meister Goldbiskin Next bestreichen und auf ein Gitter stellen.',
+                            'Nach ca. 15 Min. mit Meister-Brillant-Dekor Neutral einstreuen.',
+                            'Nach dem Abkühlen, am besten am nächsten Tag, mit Puderzucker besieben.'
+                        ]
+                    }
+                ],
+                variants: [
+                    {
+                        name: 'Stollen',
+                        percentage: 0,
+                        weights: [0.2, 0.5, 1.0],
+                        maxPerWeight: [40, 40, 20],
+                        stepPerWeight: [1, 1, 1]
+                    }
                 ]
             },
             {
@@ -1770,6 +1962,47 @@
             showScreen('category-screen');
         }
 
+        // Arbeitsschritte (workBlocks) ein/aus — gilt für alle Rezepte, bleibt gespeichert
+        const HINTS_KEY = 'rezeptrechner_show_hints';
+        let showHints = false;
+        try { showHints = localStorage.getItem(HINTS_KEY) === '1'; } catch (e) {}
+
+        function updateHintsToggle() {
+            const btn = document.getElementById('hints-toggle');
+            const panel = document.getElementById('work-blocks');
+            const blocks = currentRecipe && currentRecipe.workBlocks;
+            if (!blocks || blocks.length === 0) {
+                btn.style.display = 'none';
+                panel.style.display = 'none';
+                return;
+            }
+            btn.style.display = 'block';
+            btn.textContent = showHints ? '📋 Herstellung ausblenden' : '📋 Herstellung einblenden';
+            btn.classList.toggle('on', showHints);
+
+            panel.style.display = showHints ? 'flex' : 'none';
+            panel.innerHTML = blocks.map((block, i) => `
+                <div class="work-block">
+                    <h3><span class="block-nr">${i + 1}</span>${block.title}</h3>
+                    ${block.facts && block.facts.length
+                        ? `<div class="facts">${block.facts.map(f => `<span class="fact">${f}</span>`).join('')}</div>`
+                        : ''}
+                    <ol>${block.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+                </div>`).join('');
+        }
+
+        // Blockansicht (sections) oder normale Zutatentabelle
+        function setBlockView(on) {
+            document.getElementById('recipe-blocks').style.display = on ? 'block' : 'none';
+            document.getElementById('main-table').style.display = on ? 'none' : '';
+        }
+
+        function toggleHints() {
+            showHints = !showHints;
+            try { localStorage.setItem(HINTS_KEY, showHints ? '1' : '0'); } catch (e) {}
+            updateHintsToggle();
+        }
+
         function showCalculator(recipeId) {
             currentRecipe = recipes.find(r => r.id === recipeId);
             if (!currentRecipe) return;
@@ -1777,8 +2010,9 @@
             document.getElementById('recipe-title').textContent = currentRecipe.name;
 
             // TA (Teigausbeute) berechnen und anzeigen
-            const ta = calculateTA(currentRecipe);
+            const ta = currentRecipe.noTA ? null : calculateTA(currentRecipe);
             document.getElementById('recipe-ta').textContent = ta ? `TA: ${ta}` : '';
+            updateHintsToggle();
 
             if (currentRecipe.isMultiVariant) {
                 showMultiVariantCalculator();
@@ -1953,6 +2187,7 @@
 
             tbody.innerHTML = html;
             document.getElementById('total-weight').textContent = `${fmt(total)}`;
+            setBlockView(false);
 
             // Blechanzeige
             const trayInfo = document.getElementById('tray-info');
@@ -2016,7 +2251,37 @@
             // Platzteig wird ab 130 kg Teig auf getrennte Rezepte aufgeteilt
             const shouldSplit = currentRecipe.name === 'Platzteig' && totalDoughNeeded > 130;
 
-            if (shouldSplit) {
+            if (currentRecipe.sections) {
+                // ABSCHNITTS-ANSICHT (Stollen): jeder Abschnitt als eigener Block
+                // (Ansatz / Teig / Früchtemischung / Nach dem Backen) statt einer langen Tabelle
+                const batchMultiplier = totalDoughNeeded / currentRecipe.baseWeight;
+                let doughTotal = 0;
+
+                let blocksHtml = currentRecipe.sections.map(section => {
+                    let subtotal = 0;
+                    const rows = section.ingredients.map(ing => {
+                        const calculated = roundUp2(ing.amount * batchMultiplier);
+                        subtotal += calculated;
+                        return `<tr><td>${ing.name}</td><td>${fmt(calculated)}</td></tr>`;
+                    }).join("");
+                    if (!section.excludeFromTotal) doughTotal += subtotal;
+                    const footLabel = section.excludeFromTotal ? "Gesamt (nicht im Teig)" : `${section.name} gesamt`;
+                    return `<table class="ingredients-table recipe-block${section.excludeFromTotal ? " extra" : ""}">
+                        <thead><tr><th>${section.name}</th><th>kg</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                        <tfoot><tr class="total-row"><td>${footLabel}</td><td>${fmt(subtotal)}</td></tr></tfoot>
+                    </table>`;
+                }).join("");
+
+                blocksHtml += `<table class="ingredients-table recipe-block grand">
+                    <tfoot><tr class="total-row"><td>Teig gesamt</td><td>${fmt(doughTotal)}</td></tr></tfoot>
+                </table>`;
+
+                document.getElementById("recipe-blocks").innerHTML = blocksHtml;
+                setBlockView(true);
+                return;
+
+            } else if (shouldSplit) {
                 // SPLIT-ANSICHT — ein eigenes Rezept je Variante
                 html += `<tr class="row-warn">
                     <td colspan="2" style="text-align: center; padding: 15px;">
@@ -2095,6 +2360,7 @@
 
             tbody.innerHTML = html;
             document.getElementById('total-weight').textContent = `${fmt(totalWeight)}`;
+            setBlockView(false);
         }
 
         // Initialisierung beim Laden
