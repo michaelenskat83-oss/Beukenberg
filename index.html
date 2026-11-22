@@ -744,6 +744,9 @@
                 <ul>
                     <li>Kategorie <strong>Spezial</strong>: <em>Stollen</em> hinzugefügt (Meisterstollen, CSM-Rezept 02114) mit drei Reglern: 200 g (bis 40), 500 g (bis 40) und 1 kg (bis 20). Die Zutaten stehen in eigenen Blöcken für Ansatz, Teig, Früchtemischung und „Nach dem Backen“, jeder mit Zwischensumme. Die Deko zählt nicht zum Teiggewicht</li>
                     <li><strong>Herstellung</strong>: Neuer Knopf „📋 Herstellung einblenden“. Er zeigt die Arbeitsschritte in nummerierten Blöcken (Ansatz, Teig, Früchtemischung, Aufarbeiten &amp; Backen, Nach dem Backen) mit den wichtigsten Werten wie Temperatur und Ruhezeit</li>
+                    <li><strong>Bugfix</strong>: Manche Mengen wurden durch einen Rechenfehler um 10 g zu hoch aufgerundet, z. B. bei <em>Bauern</em> für 6 Brote 0,16 statt 0,15 kg Salz. Das betraf rund 200 Kombinationen aus Rezept und Stückzahl</li>
+                    <li><strong>Rechner</strong>: Zutaten unter 100 g werden jetzt grammgenau angezeigt (z. B. „28 g“ statt 0,03). Größere Mengen bleiben in kg. Zwischensummen und Gesamt werden aufgerundet, damit sie nie kleiner sind als die Summe der Zeilen</li>
+                    <li><strong>Rechner</strong>: Der Bildschirm bleibt an, solange ein Rezept offen ist, und geht beim Abwiegen nicht mehr aus</li>
                 </ul>
 
                 <p class="modal-date">26.10.2026</p>
@@ -1693,7 +1696,12 @@
         function saveSliderState(recipeId, data) {
             const state = loadSliderState();
             state[recipeId] = data;
-            localStorage.setItem(SLIDER_STATE_KEY, JSON.stringify(state));
+            // Speichern ist nur Komfort — darf die Berechnung nie abbrechen (z. B. privates Fenster)
+            try {
+                localStorage.setItem(SLIDER_STATE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Fehler beim Speichern der Slider-Werte:', e);
+            }
         }
 
         // Verhindert versehentliches Verschieben von Slidern beim Scrollen.
@@ -1755,12 +1763,69 @@
             return value.toFixed(2).replace('.', ',');
         }
 
+        // Kleine Zutatenmengen (unter 100 g) werden auf ganze Gramm genau angezeigt,
+        // alles andere wie gewohnt in kg auf 10 g.
+        const GRAM_LIMIT = 0.1;
+
+        function roundAmount(value) {
+            if (value > 0 && value < GRAM_LIMIT) {
+                return Math.ceil(value * 1000 - 1e-9) / 1000;
+            }
+            return roundUp2(value);
+        }
+
+        function fmtAmount(value) {
+            if (value > 0 && value < GRAM_LIMIT) {
+                return `${Math.round(value * 1000)} g`;
+            }
+            return fmt(value);
+        }
+
+        // Summen: aus den angezeigten Zeilen, auf 10 g aufgerundet (nie kleiner als die Teile)
+        function fmtTotal(value) {
+            return fmt(roundUp2(Math.round(value * 1e6) / 1e6));
+        }
+
+        // Bildschirm bleibt an, solange ein Rezept offen ist (Screen Wake Lock).
+        // Ältere Browser ohne Unterstützung: einfach ohne Wachhalten weiter.
+        let wakeLock = null;
+
+        async function requestWakeLock() {
+            if (!('wakeLock' in navigator) || wakeLock) return;
+            try {
+                wakeLock = await navigator.wakeLock.request('screen');
+                wakeLock.addEventListener('release', () => { wakeLock = null; });
+            } catch (e) {
+                wakeLock = null;
+            }
+        }
+
+        function releaseWakeLock() {
+            if (wakeLock) {
+                wakeLock.release().catch(() => {});
+                wakeLock = null;
+            }
+        }
+
+        // Nach Displaysperre/App-Wechsel gibt der Browser die Sperre frei — beim Zurückkommen neu holen
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' &&
+                document.getElementById('calculator-screen').classList.contains('active')) {
+                requestWakeLock();
+            }
+        });
+
         // Navigation — Unterseiten bekommen eine schmalere Kopfzeile
         function showScreen(id) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(id).classList.add('active');
             document.body.classList.toggle('sub', id !== 'main-menu');
             window.scrollTo(0, 0);
+            if (id === 'calculator-screen') {
+                requestWakeLock();
+            } else {
+                releaseWakeLock();
+            }
         }
 
         function showMainMenu() {
@@ -2153,8 +2218,10 @@
         }
 
         // Kaufmännisch auf 2 Nachkommastellen AUFrunden (nie zu wenig Zutat)
+        // Das kleine Minus fängt Gleitkomma-Reste ab: 0,07 × 100 ergibt intern
+        // 7,000000000000001 und würde sonst auf 0,08 aufgerundet.
         function roundUp2(value) {
-            return Math.ceil(value * 100) / 100;
+            return Math.ceil(value * 100 - 1e-9) / 100;
         }
 
         function updateCalculation() {
@@ -2171,8 +2238,8 @@
             if (currentRecipe.hasPremix && currentRecipe.premix) {
                 html += `<tr class="row-section"><td colspan="2"><strong>${currentRecipe.premix.name}</strong></td></tr>`;
                 currentRecipe.premix.ingredients.forEach(ing => {
-                    const calculated = roundUp2(ing.amount * amount);
-                    html += `<tr class="row-sub"><td>${ing.name}</td><td>${fmt(calculated)}</td></tr>`;
+                    const calculated = roundAmount(ing.amount * amount);
+                    html += `<tr class="row-sub"><td>${ing.name}</td><td>${fmtAmount(calculated)}</td></tr>`;
                 });
                 const premixTotal = roundUp2(currentRecipe.premix.total * amount);
                 html += `<tr class="row-subtotal"><td><strong>${currentRecipe.premix.name} gesamt</strong></td><td><strong>${fmt(premixTotal)}</strong></td></tr>`;
@@ -2180,13 +2247,13 @@
             }
 
             currentRecipe.ingredients.forEach(ing => {
-                const calculated = roundUp2(ing.amount * amount);
+                const calculated = roundAmount(ing.amount * amount);
                 total += calculated;
-                html += `<tr><td>${ing.name}</td><td>${fmt(calculated)}</td></tr>`;
+                html += `<tr><td>${ing.name}</td><td>${fmtAmount(calculated)}</td></tr>`;
             });
 
             tbody.innerHTML = html;
-            document.getElementById('total-weight').textContent = `${fmt(total)}`;
+            document.getElementById('total-weight').textContent = `${fmtTotal(total)}`;
             setBlockView(false);
 
             // Blechanzeige
@@ -2260,21 +2327,21 @@
                 let blocksHtml = currentRecipe.sections.map(section => {
                     let subtotal = 0;
                     const rows = section.ingredients.map(ing => {
-                        const calculated = roundUp2(ing.amount * batchMultiplier);
+                        const calculated = roundAmount(ing.amount * batchMultiplier);
                         subtotal += calculated;
-                        return `<tr><td>${ing.name}</td><td>${fmt(calculated)}</td></tr>`;
+                        return `<tr><td>${ing.name}</td><td>${fmtAmount(calculated)}</td></tr>`;
                     }).join("");
                     if (!section.excludeFromTotal) doughTotal += subtotal;
                     const footLabel = section.excludeFromTotal ? "Gesamt (nicht im Teig)" : `${section.name} gesamt`;
                     return `<table class="ingredients-table recipe-block${section.excludeFromTotal ? " extra" : ""}">
                         <thead><tr><th>${section.name}</th><th>kg</th></tr></thead>
                         <tbody>${rows}</tbody>
-                        <tfoot><tr class="total-row"><td>${footLabel}</td><td>${fmt(subtotal)}</td></tr></tfoot>
+                        <tfoot><tr class="total-row"><td>${footLabel}</td><td>${fmtTotal(subtotal)}</td></tr></tfoot>
                     </table>`;
                 }).join("");
 
                 blocksHtml += `<table class="ingredients-table recipe-block grand">
-                    <tfoot><tr class="total-row"><td>Teig gesamt</td><td>${fmt(doughTotal)}</td></tr></tfoot>
+                    <tfoot><tr class="total-row"><td>Teig gesamt</td><td>${fmtTotal(doughTotal)}</td></tr></tfoot>
                 </table>`;
 
                 document.getElementById("recipe-blocks").innerHTML = blocksHtml;
@@ -2302,9 +2369,9 @@
 
                     let subtotal = 0;
                     currentRecipe.ingredients.forEach(ing => {
-                        const calculated = roundUp2(ing.amount * batchMultiplier);
+                        const calculated = roundAmount(ing.amount * batchMultiplier);
                         subtotal += calculated;
-                        html += `<tr><td>${ing.name}</td><td>${fmt(calculated)}</td></tr>`;
+                        html += `<tr><td>${ing.name}</td><td>${fmtAmount(calculated)}</td></tr>`;
                     });
 
                     if (additionAmount > 0.0001) {
@@ -2315,7 +2382,7 @@
 
                     html += `<tr class="row-subtotal">
                         <td><strong>Gesamt Rezept ${index}</strong></td>
-                        <td><strong>${fmt(subtotal)}</strong></td>
+                        <td><strong>${fmtTotal(subtotal)}</strong></td>
                     </tr>`;
                     totalWeight += subtotal;
                 });
@@ -2327,9 +2394,9 @@
                 if (currentRecipe.hasPremix && currentRecipe.premix) {
                     html += `<tr class="row-section"><td colspan="2"><strong>${currentRecipe.premix.name}</strong></td></tr>`;
                     currentRecipe.premix.ingredients.forEach(ing => {
-                        const calculated = roundUp2(ing.amount * batchMultiplier);
+                        const calculated = roundAmount(ing.amount * batchMultiplier);
                         totalWeight += calculated;
-                        html += `<tr class="row-sub"><td>${ing.name}</td><td>${fmt(calculated)}</td></tr>`;
+                        html += `<tr class="row-sub"><td>${ing.name}</td><td>${fmtAmount(calculated)}</td></tr>`;
                     });
                     const premixTotal = roundUp2(currentRecipe.premix.total * batchMultiplier);
                     html += `<tr class="row-subtotal"><td><strong>${currentRecipe.premix.name} gesamt</strong></td><td><strong>${fmt(premixTotal)}</strong></td></tr>`;
@@ -2337,9 +2404,9 @@
 
                 html += '<tr class="row-section"><td colspan="2"><strong>Hauptteig</strong></td></tr>';
                 currentRecipe.ingredients.forEach(ing => {
-                    const calculated = roundUp2(ing.amount * batchMultiplier);
+                    const calculated = roundAmount(ing.amount * batchMultiplier);
                     totalWeight += calculated;
-                    html += `<tr><td>${ing.name}</td><td>${fmt(calculated)}</td></tr>`;
+                    html += `<tr><td>${ing.name}</td><td>${fmtAmount(calculated)}</td></tr>`;
                 });
 
                 // Zusätze (Rosinen, Hagelzucker, ...) mit Teig-Aufschlüsselung
@@ -2359,7 +2426,7 @@
             }
 
             tbody.innerHTML = html;
-            document.getElementById('total-weight').textContent = `${fmt(totalWeight)}`;
+            document.getElementById('total-weight').textContent = `${fmtTotal(totalWeight)}`;
             setBlockView(false);
         }
 
