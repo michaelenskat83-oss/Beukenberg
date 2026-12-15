@@ -738,7 +738,19 @@
         <div id="changelog-modal" class="modal-overlay" onclick="if (event.target === this) this.style.display = 'none'">
             <div class="modal-box">
                 <h2>📝 Was hat sich geändert?</h2>
-                <p class="modal-stand">Stand: 22.11.2026</p>
+                <p class="modal-stand">Stand: 15.12.2026</p>
+
+                <p class="modal-date">15.12.2026</p>
+                <ul>
+                    <li><strong>Rechner</strong>: „Gesamt“ und die Zwischensummen sind jetzt genau die Summe der angezeigten Zeilen und werden nicht mehr extra aufgerundet (z. B. <em>Bauern</em>, 1 Stück: 1,991 statt 2,00)</li>
+                    <li><strong>TA</strong>: Bei <em>Mehrkorn</em> zählen die Haferflocken aus der Körnermischung jetzt als Getreide. Die Kerne und Saaten zählen weiterhin nicht. Die TA sinkt dadurch von 189 auf 179</li>
+                    <li>Kategorie <strong>Brötchen</strong>: <em>Brötchen</em> neu berechnet auf Basis 68 kg WM 550 → 35 l Wasser, 2,1 kg Ferma Cool Malt, 1,5 kg Salz (vorher zu viel Salz und Backmittel). Wiener Note durch Margarine ersetzt, weiterhin 70 g/Stück</li>
+                    <li>Kategorie <strong>Brötchen</strong>: <em>Brötchen mit Vorteig</em> — Wiener Note durch Margarine ersetzt</li>
+                    <li>Kategorie <strong>Brötchen</strong>: <em>Kartoffelkürbis</em> ohne Roggenmehl, dafür entsprechend mehr WM 550</li>
+                    <li><strong>Zutat</strong>: „Backmittel“ heißt jetzt überall <em>Ferma Cool Malt</em> (Mehrkornbrötchen, Dinkelbrötchen, Kartoffelkürbis)</li>
+                    <li><strong>Zutat</strong>: <em>FrischeProfi</em> gibt es nicht mehr. Ersetzt durch <em>BF1</em> mit der halben Menge bei <em>Hefekassler</em>, <em>Sauerteigkassler</em> und <em>Konze</em>. Bei <em>Bauern</em> und <em>Mehrkorn</em> ist BF1 schon drin, dort fällt FrischeProfi einfach weg</li>
+                    <li><strong>Rezepte</strong>: <em>Bauern</em>, <em>Hefekassler</em>, <em>Sauerteigkassler</em>, <em>Konze</em> und <em>Brötchen mit Vorteig</em> wurden gleichmäßig hochgerechnet. Die Zutaten ergeben jetzt genau das Stückgewicht (z. B. Bauern 2,0 kg statt 1,979 kg)</li>
+                </ul>
 
                 <p class="modal-date">22.11.2026</p>
                 <ul>
@@ -994,15 +1006,14 @@
                 unitWeight: 2.0,
                 max: 80,
                 ingredients: [
-                    { name: 'WM 550', amount: 0.94 },
-                    { name: 'RM 1150', amount: 0.20 },
-                    { name: 'Salz', amount: 0.025 },
-                    { name: 'Staback CL', amount: 0.025 },
-                    { name: 'FrischeProfi', amount: 0.012 },
-                    { name: 'BF1', amount: 0.009 },
-                    { name: 'Fett', amount: 0.030 },
-                    { name: 'Hefe', amount: 0.060 },
-                    { name: 'Wasser', amount: 0.69 }
+                    { name: 'WM 550', amount: 0.94 * 2.0 / 1.979 },
+                    { name: 'RM 1150', amount: 0.20 * 2.0 / 1.979 },
+                    { name: 'Salz', amount: 0.025 * 2.0 / 1.979 },
+                    { name: 'Staback CL', amount: 0.025 * 2.0 / 1.979 },
+                    { name: 'BF1', amount: 0.009 * 2.0 / 1.979 },
+                    { name: 'Fett', amount: 0.030 * 2.0 / 1.979 },
+                    { name: 'Hefe', amount: 0.060 * 2.0 / 1.979 },
+                    { name: 'Wasser', amount: 0.69 * 2.0 / 1.979 }
                 ]
             },
             {
@@ -1013,15 +1024,15 @@
                 unitWeight: 2.0,
                 max: 100,
                 ingredients: [
-                    { name: 'WM 550', amount: 0.810 },
-                    { name: 'RM 1150', amount: 0.267 },
-                    { name: 'Salz', amount: 0.025 },
-                    { name: 'Staback', amount: 0.017 },
-                    { name: 'FrischeProfi', amount: 0.008 },
-                    { name: 'Hefe', amount: 0.021 },
-                    { name: 'Sauerteig', amount: 0.164 },
-                    { name: 'Wasser', amount: 0.683 },
-                    { name: 'Correctol', amount: 0.005 }
+                    { name: 'WM 550', amount: 0.810 * 2.0 / 1.996 },
+                    { name: 'RM 1150', amount: 0.267 * 2.0 / 1.996 },
+                    { name: 'Salz', amount: 0.025 * 2.0 / 1.996 },
+                    { name: 'Staback', amount: 0.017 * 2.0 / 1.996 },
+                    { name: 'BF1', amount: 0.004 * 2.0 / 1.996 },
+                    { name: 'Hefe', amount: 0.021 * 2.0 / 1.996 },
+                    { name: 'Sauerteig', amount: 0.164 * 2.0 / 1.996 },
+                    { name: 'Wasser', amount: 0.683 * 2.0 / 1.996 },
+                    { name: 'Correctol', amount: 0.005 * 2.0 / 1.996 }
                 ]
             },
             {
@@ -1032,15 +1043,15 @@
                 unitWeight: 2.4,
                 max: 22,
                 ingredients: [
-                    { name: 'WM 550', amount: 0.78 },
-                    { name: 'RM 1150', amount: 0.30 },
-                    { name: 'Wasser', amount: 0.67 },
-                    { name: 'Sauerteig', amount: 0.52 },
-                    { name: 'Hefe', amount: 0.07 },
-                    { name: 'Salz', amount: 0.02 },
-                    { name: 'Staback CL', amount: 0.02 },
-                    { name: 'BAS-T', amount: 0.01 },
-                    { name: 'FrischeProfi', amount: 0.01 }
+                    { name: 'WM 550', amount: 0.78 * 2.4 / 2.395 },
+                    { name: 'RM 1150', amount: 0.30 * 2.4 / 2.395 },
+                    { name: 'Wasser', amount: 0.67 * 2.4 / 2.395 },
+                    { name: 'Sauerteig', amount: 0.52 * 2.4 / 2.395 },
+                    { name: 'Hefe', amount: 0.07 * 2.4 / 2.395 },
+                    { name: 'Salz', amount: 0.02 * 2.4 / 2.395 },
+                    { name: 'Staback CL', amount: 0.02 * 2.4 / 2.395 },
+                    { name: 'BAS-T', amount: 0.01 * 2.4 / 2.395 },
+                    { name: 'BF1', amount: 0.005 * 2.4 / 2.395 }
                 ]
             },
             {
@@ -1069,15 +1080,15 @@
                 unitWeight: 3.3,
                 max: 54,
                 ingredients: [
-                    { name: 'RM 1150', amount: 0.825 },
-                    { name: 'WM 550', amount: 0.808 },
-                    { name: 'Wasser', amount: 1.101 },
-                    { name: 'Sauerteig', amount: 0.367 },
-                    { name: 'Salz', amount: 0.044 },
-                    { name: 'BAS-T', amount: 0.044 },
-                    { name: 'Hefe', amount: 0.073 },
-                    { name: 'Staback CL', amount: 0.018 },
-                    { name: 'FrischeProfi', amount: 0.018 }
+                    { name: 'RM 1150', amount: 0.825 * 3.3 / 3.289 },
+                    { name: 'WM 550', amount: 0.808 * 3.3 / 3.289 },
+                    { name: 'Wasser', amount: 1.101 * 3.3 / 3.289 },
+                    { name: 'Sauerteig', amount: 0.367 * 3.3 / 3.289 },
+                    { name: 'Salz', amount: 0.044 * 3.3 / 3.289 },
+                    { name: 'BAS-T', amount: 0.044 * 3.3 / 3.289 },
+                    { name: 'Hefe', amount: 0.073 * 3.3 / 3.289 },
+                    { name: 'Staback CL', amount: 0.018 * 3.3 / 3.289 },
+                    { name: 'BF1', amount: 0.009 * 3.3 / 3.289 }
                 ]
             },
             {
@@ -1203,7 +1214,7 @@
                     { name: 'Wasser', amount: 0.029563 },
                     { name: 'Kornmix', amount: 0.013932 },
                     { name: 'Hefe', amount: 0.001578 },
-                    { name: 'Backmittel', amount: 0.001511 },
+                    { name: 'Ferma Cool Malt', amount: 0.001511 },
                     { name: 'Salz', amount: 0.001145 }
                 ]
             },
@@ -1239,7 +1250,7 @@
                     { name: 'Dinkelmix 33%', amount: 0.016607 },
                     { name: 'Sonnenblumenkerne', amount: 0.003822 },
                     { name: 'Hefe', amount: 0.000999 },
-                    { name: 'Backmittel', amount: 0.000664 },
+                    { name: 'Ferma Cool Malt', amount: 0.000664 },
                     { name: 'Wiener Note', amount: 0.000496 }
                 ]
             },
@@ -1252,12 +1263,11 @@
                 max: 750,
                 step: 25,
                 ingredients: [
-                    { name: 'WM 550', amount: 0.05082 },
+                    { name: 'WM 550', amount: 0.05182 },
                     { name: 'Wasser', amount: 0.03418 },
                     { name: 'Kürbiskerne', amount: 0.0024 },
-                    { name: 'Backmittel', amount: 0.002 },
+                    { name: 'Ferma Cool Malt', amount: 0.002 },
                     { name: 'Kartoffelflocken', amount: 0.00488 },
-                    { name: 'RM 1150', amount: 0.001 },
                     { name: 'Salz', amount: 0.001 },
                     { name: 'Hefe', amount: 0.001 },
                     { name: 'Staback', amount: 0.00076 }
@@ -1289,13 +1299,13 @@
                 max: 1600,
                 step: 100,
                 ingredients: [
-                    { name: 'WM 550', amount: 0.038 },
-                    { name: 'Wasser', amount: 0.019 },
-                    { name: 'Vorteig', amount: 0.0095 },
-                    { name: 'Ferma Cool Malt', amount: 0.0013 },
-                    { name: 'Salz', amount: 0.00095 },
-                    { name: 'Hefe', amount: 0.00064 },
-                    { name: 'Wiener Note', amount: 0.00048 }
+                    { name: 'WM 550', amount: 0.038 * 0.07 / 0.06987 },
+                    { name: 'Wasser', amount: 0.019 * 0.07 / 0.06987 },
+                    { name: 'Vorteig', amount: 0.0095 * 0.07 / 0.06987 },
+                    { name: 'Ferma Cool Malt', amount: 0.0013 * 0.07 / 0.06987 },
+                    { name: 'Salz', amount: 0.00095 * 0.07 / 0.06987 },
+                    { name: 'Hefe', amount: 0.00064 * 0.07 / 0.06987 },
+                    { name: 'Margarine', amount: 0.00048 * 0.07 / 0.06987 }
                 ]
             },
             {
@@ -1307,12 +1317,14 @@
                 max: 1600,
                 step: 100,
                 ingredients: [
-                    { name: 'WM 550', amount: 0.0435 },
-                    { name: 'Wasser', amount: 0.0225 },
-                    { name: 'Ferma Cool Malt', amount: 0.00158 },
-                    { name: 'Salz', amount: 0.00113 },
-                    { name: 'Hefe', amount: 0.00075 },
-                    { name: 'Wiener Note', amount: 0.00056 }
+                    // Basis: 68 kg WM 550 → 35 l Wasser, 2,1 kg Ferma Cool Malt, 1,5 kg Salz,
+                    // 1,172 kg Hefe, 0,875 kg Margarine (Summe 108,647 kg), auf 70 g/Stück umgelegt
+                    { name: 'WM 550',          amount: 68    * 0.07 / 108.647 },
+                    { name: 'Wasser',          amount: 35    * 0.07 / 108.647 },
+                    { name: 'Ferma Cool Malt', amount: 2.1   * 0.07 / 108.647 },
+                    { name: 'Salz',            amount: 1.5   * 0.07 / 108.647 },
+                    { name: 'Hefe',            amount: 1.172 * 0.07 / 108.647 },
+                    { name: 'Margarine',       amount: 0.875 * 0.07 / 108.647 }
                 ]
             },
             {
@@ -1568,7 +1580,7 @@
                 unit: 'Multi',
                 max: 150,
                 isMultiVariant: true,
-                baseWeight: 153.3, // Summe aus Mischung (50) + Hauptteig (103,3)
+                baseWeight: 152.3, // Summe aus Mischung (50) + Hauptteig (102,3)
                 hasPremix: true,
                 premix: {
                     name: 'Mehrkorn-Mischung',
@@ -1586,7 +1598,6 @@
                     { name: 'Salz', amount: 1.25 },
                     { name: 'BAS-T', amount: 0.8 },
                     { name: 'Staback', amount: 1 },
-                    { name: 'FrischeProfi', amount: 1 },
                     { name: 'BF1', amount: 0.75 },
                     { name: 'Hefe', amount: 5 }
                 ],
@@ -1781,9 +1792,12 @@
             return fmt(value);
         }
 
-        // Summen: aus den angezeigten Zeilen, auf 10 g aufgerundet (nie kleiner als die Teile)
+        // Summen: exakt die Summe der angezeigten Zeilen (keine eigene Rundung).
+        // Auf 10 g glatt → "2,00"; sonst grammgenau mit 3 Stellen → "1,991"
         function fmtTotal(value) {
-            return fmt(roundUp2(Math.round(value * 1e6) / 1e6));
+            const grams = Math.round(value * 1000);
+            if (grams % 10 === 0) return fmt(grams / 1000);
+            return (grams / 1000).toFixed(3).replace('.', ',');
         }
 
         // Bildschirm bleibt an, solange ein Rezept offen ist (Screen Wake Lock).
@@ -2102,7 +2116,10 @@
         // den Vorteig-Rezepten in dieser App (Roggensauer, Weizen Vorteig)
         const TA_PREFERMENTS = {
             'Sauerteig': { flour: 25 / 45,    water: 20 / 45 },
-            'Vorteig':   { flour: 10.25 / 16, water: 5.75 / 16 }
+            'Vorteig':   { flour: 10.25 / 16, water: 5.75 / 16 },
+            // Körnermischung: je 2 Teile Haferflocken, Kürbis-, Sonnenblumenkerne,
+            // je 1 Teil Sesam, Leinsaat → nur der Hafer (2 von 8 Teilen) ist Getreide
+            'Mehrkorn':  { flour: 2 / 8,      water: 0 }
         };
 
         function calculateTA(recipe) {
@@ -2237,12 +2254,13 @@
 
             if (currentRecipe.hasPremix && currentRecipe.premix) {
                 html += `<tr class="row-section"><td colspan="2"><strong>${currentRecipe.premix.name}</strong></td></tr>`;
+                let premixTotal = 0;
                 currentRecipe.premix.ingredients.forEach(ing => {
                     const calculated = roundAmount(ing.amount * amount);
+                    premixTotal += calculated;
                     html += `<tr class="row-sub"><td>${ing.name}</td><td>${fmtAmount(calculated)}</td></tr>`;
                 });
-                const premixTotal = roundUp2(currentRecipe.premix.total * amount);
-                html += `<tr class="row-subtotal"><td><strong>${currentRecipe.premix.name} gesamt</strong></td><td><strong>${fmt(premixTotal)}</strong></td></tr>`;
+                html += `<tr class="row-subtotal"><td><strong>${currentRecipe.premix.name} gesamt</strong></td><td><strong>${fmtTotal(premixTotal)}</strong></td></tr>`;
                 html += `<tr class="row-section"><td colspan="2"><strong>Hauptteig</strong></td></tr>`;
             }
 
@@ -2393,13 +2411,14 @@
 
                 if (currentRecipe.hasPremix && currentRecipe.premix) {
                     html += `<tr class="row-section"><td colspan="2"><strong>${currentRecipe.premix.name}</strong></td></tr>`;
+                    let premixTotal = 0;
                     currentRecipe.premix.ingredients.forEach(ing => {
                         const calculated = roundAmount(ing.amount * batchMultiplier);
                         totalWeight += calculated;
+                        premixTotal += calculated;
                         html += `<tr class="row-sub"><td>${ing.name}</td><td>${fmtAmount(calculated)}</td></tr>`;
                     });
-                    const premixTotal = roundUp2(currentRecipe.premix.total * batchMultiplier);
-                    html += `<tr class="row-subtotal"><td><strong>${currentRecipe.premix.name} gesamt</strong></td><td><strong>${fmt(premixTotal)}</strong></td></tr>`;
+                    html += `<tr class="row-subtotal"><td><strong>${currentRecipe.premix.name} gesamt</strong></td><td><strong>${fmtTotal(premixTotal)}</strong></td></tr>`;
                 }
 
                 html += '<tr class="row-section"><td colspan="2"><strong>Hauptteig</strong></td></tr>';
