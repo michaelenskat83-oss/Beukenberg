@@ -106,6 +106,8 @@
             border-color: #e9a23b;
         }
 
+        .roll-icon { vertical-align: -0.3em; }
+
         .menu-btn .emoji {
             font-size: 28px;
             width: 56px;
@@ -715,7 +717,7 @@
                     Brot
                 </button>
                 <button class="menu-btn" onclick="showCategory('Brötchen')">
-                    <span class="emoji">🥖</span>
+                    <span class="emoji"><svg class="roll-icon" viewBox="0 0 64 64" width="1.45em" height="1.45em" aria-hidden="true"><ellipse cx="32" cy="51" rx="23" ry="4" fill="#000" opacity=".12"/><path d="M6 38c0-14 11.6-25 26-25s26 11 26 25c0 7-6 11-26 11S6 45 6 38z" fill="#d98f3a" stroke="#8a4f17" stroke-width="1.5"/><path d="M9 40c3 4 10 6 23 6s20-2 23-6c-1 5-7 8-23 8S10 45 9 40z" fill="#a8611f" opacity=".55"/><path d="M15 31c6-8 28-8 34 0-6 3.5-28 3.5-34 0z" fill="#f8e3b4" stroke="#b97a32" stroke-width="1"/><path d="M20 22c4-3 9-4.5 13-4.5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".5"/></svg></span>
                     Brötchen
                 </button>
                 <button class="menu-btn" onclick="showCategory('Spezial')">
@@ -742,6 +744,9 @@
 
                 <p class="modal-date">17.12.2026</p>
                 <ul>
+                    <li>Kategorie <strong>Brötchen</strong>: Die Anzahl Bleche wird jetzt bei allen Brötchen angezeigt, nicht nur bei <em>Omegabrötchen</em> und <em>Mehrkornbrötchen</em>. Auf ein Blech kommen 30 Stück, bei <em>Kartoffelkürbis</em> 25 Stück</li>
+                    <li>Kategorie <strong>Brötchen</strong>: <em>Brötchen</em> und <em>Brötchen mit Vorteig</em> — der Regler springt jetzt in 30er-Schritten (volle Bleche) statt in 100er-Schritten, bis 1590 Stück</li>
+                    <li><strong>Hauptmenü</strong>: <em>Brötchen</em> hat ein neues Symbol (rundes Brötchen statt Baguette)</li>
                     <li>Kategorie <strong>Brot</strong>: <em>Dinkelberger</em> hinzugefügt mit zwei Reglern: 600 g (bis 20) und 2 kg (bis 30). Das Quellstück (Dinkelschrot, Wasser, Salz, Sonnenblumenkerne, Dinkelflocken) steht als eigener Block über dem Hauptteig, ohne eigene Zwischensumme</li>
                 </ul>
 
@@ -1249,6 +1254,7 @@
                 unitWeight: 0.085,
                 max: 1200,
                 step: 30,
+                traySize: 30,
                 ingredients: [
                     { name: 'WM 550', amount: 0.033180 },
                     { name: 'Wasser', amount: 0.029232 },
@@ -1267,6 +1273,7 @@
                 unitWeight: 0.098,
                 max: 750,
                 step: 25,
+                traySize: 25,
                 ingredients: [
                     { name: 'WM 550', amount: 0.05182 },
                     { name: 'Wasser', amount: 0.03418 },
@@ -1286,6 +1293,7 @@
                 unitWeight: 0.08,
                 max: 900,
                 step: 30,
+                traySize: 30,
                 ingredients: [
                     { name: 'WM 550', amount: 0.03121 },
                     { name: 'RM 1150', amount: 0.0052 },
@@ -1301,8 +1309,9 @@
                 category: 'Brötchen',
                 unit: 'Stück',
                 unitWeight: 0.07,
-                max: 1600,
-                step: 100,
+                max: 1590,
+                step: 30,
+                traySize: 30,
                 ingredients: [
                     { name: 'WM 550', amount: 0.038 * 0.07 / 0.06987 },
                     { name: 'Wasser', amount: 0.019 * 0.07 / 0.06987 },
@@ -1319,8 +1328,9 @@
                 category: 'Brötchen',
                 unit: 'Stück',
                 unitWeight: 0.07,
-                max: 1600,
-                step: 100,
+                max: 1590,
+                step: 30,
+                traySize: 30,
                 ingredients: [
                     // Basis: 68 kg WM 550 → 35 l Wasser, 2,1 kg Ferma Cool Malt, 1,5 kg Salz,
                     // 1,172 kg Hefe, 0,875 kg Margarine (Summe 108,647 kg), auf 70 g/Stück umgelegt
@@ -2053,7 +2063,9 @@
         // ============================================================
         // Kategorie & Rechner
         // ============================================================
-        const CATEGORY_ICONS = { 'Brot': '🍞', 'Brötchen': '🥖', 'Spezial': '⭐', 'Vorteig': '🧪' };
+        // Brötchen: eigenes Symbol (rundes Brötchen) — es gibt kein passendes Emoji
+        const ROLL_ICON = '<svg class="roll-icon" viewBox="0 0 64 64" width="1.45em" height="1.45em" aria-hidden="true"><ellipse cx="32" cy="51" rx="23" ry="4" fill="#000" opacity=".12"/><path d="M6 38c0-14 11.6-25 26-25s26 11 26 25c0 7-6 11-26 11S6 45 6 38z" fill="#d98f3a" stroke="#8a4f17" stroke-width="1.5"/><path d="M9 40c3 4 10 6 23 6s20-2 23-6c-1 5-7 8-23 8S10 45 9 40z" fill="#a8611f" opacity=".55"/><path d="M15 31c6-8 28-8 34 0-6 3.5-28 3.5-34 0z" fill="#f8e3b4" stroke="#b97a32" stroke-width="1"/><path d="M20 22c4-3 9-4.5 13-4.5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".5"/></svg>';
+        const CATEGORY_ICONS = { 'Brot': '🍞', 'Brötchen': ROLL_ICON, 'Spezial': '⭐', 'Vorteig': '🧪' };
 
         // Kurzinfo rechts in der Rezeptliste, z. B. "2,2 kg" oder "70 g"
         function recipeMeta(recipe) {
@@ -2066,7 +2078,7 @@
 
         function showCategory(category) {
             currentCategory = category;
-            document.getElementById('category-title').textContent = `${CATEGORY_ICONS[category] || ''} ${category}`.trim();
+            document.getElementById('category-title').innerHTML = `${CATEGORY_ICONS[category] || ''} ${category}`.trim(); // feste Kategorienamen
 
             const categoryRecipes = recipes.filter(r => r.category === category).sort((a, b) => a.name.localeCompare(b.name, 'de'));
             const recipeList = document.getElementById('recipe-list');
