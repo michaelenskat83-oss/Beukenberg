@@ -738,7 +738,12 @@
         <div id="changelog-modal" class="modal-overlay" onclick="if (event.target === this) this.style.display = 'none'">
             <div class="modal-box">
                 <h2>📝 Was hat sich geändert?</h2>
-                <p class="modal-stand">Stand: 15.12.2026</p>
+                <p class="modal-stand">Stand: 17.12.2026</p>
+
+                <p class="modal-date">17.12.2026</p>
+                <ul>
+                    <li>Kategorie <strong>Brot</strong>: <em>Dinkelberger</em> hinzugefügt mit zwei Reglern: 600 g (bis 20) und 2 kg (bis 30). Das Quellstück (Dinkelschrot, Wasser, Salz, Sonnenblumenkerne, Dinkelflocken) steht als eigener Block über dem Hauptteig, ohne eigene Zwischensumme</li>
+                </ul>
 
                 <p class="modal-date">15.12.2026</p>
                 <ul>
@@ -1619,6 +1624,46 @@
                 ]
             },
             {
+                // Blatt „Dinkelberger“: Quellstück 25,10 kg + Hauptteig 27,40 kg = 52,50 kg Teig
+                // (auf dem Blatt gerundet „53 Teig“). Quellstück steht nicht im Hauptteig → zählt zur Summe.
+                id: 123,
+                name: 'Dinkelberger',
+                category: 'Brot',
+                unit: 'Multi',
+                isMultiVariant: true,
+                baseWeight: 52.5,
+                hasPremix: true,
+                premix: {
+                    name: 'Quellstück',
+                    hideTotal: true, // keine Zeile „Quellstück gesamt“ (User 17.12.2026)
+                    ingredients: [
+                        { name: 'Dinkelschrot',      amount: 7.64 },
+                        { name: 'Wasser',            amount: 14.01 },
+                        { name: 'Salz',              amount: 0.89 },
+                        { name: 'Sonnenblumenkerne', amount: 1.28 },
+                        { name: 'Dinkelflocken',     amount: 1.28 }
+                    ],
+                    total: 25.1
+                },
+                ingredients: [
+                    { name: 'DM 630',        amount: 15.29 },
+                    { name: 'DV Kornmehl',   amount: 3.82 },
+                    { name: 'BAS-T',         amount: 0.26 },
+                    { name: 'Hefe',          amount: 1.28 },
+                    { name: 'Staback CL',    amount: 0.89 },
+                    { name: 'Wasser',        amount: 5.86 }
+                ],
+                variants: [
+                    {
+                        name: 'Dinkelberger',
+                        percentage: 0,
+                        weights: [0.6, 2.0],
+                        maxPerWeight: [20, 30],
+                        stepPerWeight: [1, 1]
+                    }
+                ]
+            },
+            {
                 id: 100,
                 name: 'Milchbrötchen',
                 category: 'Brötchen',
@@ -2109,7 +2154,8 @@
             'Kornmix', 'Roggenmix', 'Dinkelmix 33%',
             'Maxikrüstchen', 'Maxi - Sunny', 'Sabia',
             'Pane Scuro', '1a Baguette',
-            'Bonjour Roland Mehl', 'Küstenbohnenmehl'
+            'Bonjour Roland Mehl', 'Küstenbohnenmehl',
+            'DM 630', 'Dinkelflocken'
         ]);
 
         // Vorstufen mit eigenem Mehl-/Wasseranteil — Verhältnisse entsprechen
@@ -2418,7 +2464,9 @@
                         premixTotal += calculated;
                         html += `<tr class="row-sub"><td>${ing.name}</td><td>${fmtAmount(calculated)}</td></tr>`;
                     });
-                    html += `<tr class="row-subtotal"><td><strong>${currentRecipe.premix.name} gesamt</strong></td><td><strong>${fmtTotal(premixTotal)}</strong></td></tr>`;
+                    if (!currentRecipe.premix.hideTotal) {
+                        html += `<tr class="row-subtotal"><td><strong>${currentRecipe.premix.name} gesamt</strong></td><td><strong>${fmtTotal(premixTotal)}</strong></td></tr>`;
+                    }
                 }
 
                 html += '<tr class="row-section"><td colspan="2"><strong>Hauptteig</strong></td></tr>';
