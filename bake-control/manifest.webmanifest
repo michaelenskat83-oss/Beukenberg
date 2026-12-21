@@ -1,0 +1,17 @@
+{
+  "name": "BAKE CONTROL",
+  "short_name": "BAKE CONTROL",
+  "description": "Rezepte umrechnen und Tagesmengen erfassen",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#35639f",
+  "theme_color": "#35639f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

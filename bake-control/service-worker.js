@@ -1,0 +1,1 @@
+globalThis.__sveltekit_g5jd32={base:location.pathname.split(`/`).slice(0,-1).join(`/`),env:{},version:`1797875528152`};var e=self;e.addEventListener(`install`,()=>{e.skipWaiting()}),e.addEventListener(`activate`,t=>{t.waitUntil((async()=>{let t=await caches.keys();await Promise.all(t.map(e=>caches.delete(e))),await e.registration.unregister()})())});

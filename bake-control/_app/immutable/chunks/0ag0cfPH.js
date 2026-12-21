@@ -1,0 +1,1 @@
+var e=`bakecontrol.`;function t(t,n){try{let r=localStorage.getItem(e+t);return r===null?n:JSON.parse(r)}catch{return n}}function n(t,n){try{localStorage.setItem(e+t,JSON.stringify(n))}catch{}}function r(e){return t(`sliders`,{})[e]}function i(e,r){let i=t(`sliders`,{});i[e]=r,n(`sliders`,i)}export{i,r as n,n as r,t};
