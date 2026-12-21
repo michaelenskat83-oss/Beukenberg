@@ -1,0 +1,1 @@
+import{B as e,D as t,I as n,O as r,Q as i,et as a,tt as o,y as s}from"../chunks/Cayr6fWL.js";import{t as c}from"../chunks/CqvhLdKp.js";import"../chunks/C6XBZbFQ.js";import{t as l}from"../chunks/DKTF7URB.js";function u(u,d){o(d,!0);let f=i(()=>c.params.key??``);var p=r(),m=n(p);s(m,()=>e(f),t=>{l(t,{mode:`copy`,get recipeKey(){return e(f)}})}),t(u,p),a()}export{u as component};
