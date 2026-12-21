@@ -13,33 +13,41 @@
     <link rel="icon" type="image/png" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>BAKE CONTROL</title>
-    <link href="./_app/immutable/entry/start.CJTpK6CD.js" rel="modulepreload">
+    <script>
+      // Fehler-/Anmelde-Angaben aus E-Mail-Links (#error=…) stören den Hash-Router: zur Startseite
+      var h = location.hash;
+      if (h.indexOf('#error=') === 0 || h.indexOf('#access_token=') === 0) history.replaceState(null, '', location.pathname + location.search + '#/');
+    </script>
+    <link href="./_app/immutable/entry/start.CjUInhLz.js" rel="modulepreload">
 		<link href="./_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
 		<link href="./_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
-		<link href="./_app/immutable/chunks/CK_e2I-M.js" rel="modulepreload">
-		<link href="./_app/immutable/chunks/BkVNmc_5.js" rel="modulepreload">
-		<link href="./_app/immutable/chunks/dsZk6DbP.js" rel="modulepreload">
-		<link href="./_app/immutable/entry/app.BchgatMI.js" rel="modulepreload">
-		<link href="./_app/immutable/nodes/0.9LIPRj_w.js" rel="modulepreload">
-		<link href="./_app/immutable/chunks/BJe5NgbP.js" rel="modulepreload">
-		<link href="./_app/immutable/chunks/B8CfR1H4.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/Bdp9vMco.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/CZAasTq5.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/B7Zyf_kc.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/D_re5p-7.js" rel="modulepreload">
+		<link href="./_app/immutable/entry/app.DCc94duz.js" rel="modulepreload">
+		<link href="./_app/immutable/nodes/0.C85fUwSr.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/CxUIyyV3.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/U0MNYx2L.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/D5X_d73d.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/DlURJTAF.js" rel="modulepreload">
 		
-		<link href="./_app/immutable/assets/0.DG-30Lfg.css" rel="stylesheet">
+		<link href="./_app/immutable/assets/0.CqJpFwVI.css" rel="stylesheet">
   </head>
   <body>
     <div style="display: contents">
 			<script>
 				{
-					__sveltekit_dktd5c = {
+					__sveltekit_1w6r7yw = {
 						base: new URL('.', location).pathname.slice(0, -1),
-						version: "1797875786781"
+						version: "1797881856843"
 					};
 
 					const element = document.currentScript.parentElement;
 
-					import("./_app/immutable/entry/start.CJTpK6CD.js").then(async (kit) => {
-						kit.init(__sveltekit_dktd5c);
-						const app = await import("./_app/immutable/entry/app.BchgatMI.js");
+					import("./_app/immutable/entry/start.CjUInhLz.js").then(async (kit) => {
+						kit.init(__sveltekit_1w6r7yw);
+						const app = await import("./_app/immutable/entry/app.DCc94duz.js");
 						kit.start(app, element);
 					});
 
