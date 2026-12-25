@@ -1,1 +1,0 @@
-import{n as e}from"./D5X_d73d.js";var t=new Map,n=()=>e.data?.categories??[],r=()=>e.data?.catalog??t,i=()=>e.data?.tracker??[],a=e=>n().find(t=>t.name===e)?.icon??``;function o(t){return(e.data?.recipes??[]).filter(e=>e.category===t).sort((e,t)=>e.name.localeCompare(t.name,`de`))}var s=t=>e.data?.recipes.find(e=>e.key===t);export{o as a,s as i,n,i as o,a as r,r as t};
